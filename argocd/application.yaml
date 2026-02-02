@@ -33,7 +33,7 @@ spec:
   # ---------------------------------------------------------------------------
   source:
     # TODO: Replace with YOUR GitHub repo URL after pushing this code
-    repoURL: https://github.com/skv4733/docker-k8s-argocd-tutorial.git
+    repoURL: https://github.com/YOUR_USERNAME/docker-k8s-argocd-tutorial.git
     targetRevision: main          # Branch, tag, or commit SHA
     path: k8s                     # Folder containing manifests
 
