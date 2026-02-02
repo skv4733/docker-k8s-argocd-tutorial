@@ -1,0 +1,125 @@
+# =============================================================================
+# DEPLOYMENT - Manages your application pods
+# =============================================================================
+# A Deployment is the most common way to run applications in Kubernetes.
+# It ensures:
+# - The desired number of pods are always running
+# - Rolling updates when you change the image
+# - Automatic rollback if updates fail
+# - Self-healing: restarts crashed pods
+#
+# Mental model: Deployment → ReplicaSet → Pods
+# You define the Deployment, K8s creates ReplicaSets, which create Pods.
+
+apiVersion: apps/v1       # apps/v1 for Deployments (not just v1)
+kind: Deployment
+metadata:
+  name: tutorial-app
+  namespace: tutorial-app
+  labels:
+    app: tutorial
+spec:
+  # ---------------------------------------------------------------------------
+  # REPLICAS - How many instances to run
+  # ---------------------------------------------------------------------------
+  replicas: 3             # Run 2 copies for high availability
+
+  # ---------------------------------------------------------------------------
+  # SELECTOR - How the Deployment finds its Pods
+  # ---------------------------------------------------------------------------
+  # Must match the labels in the Pod template below
+  selector:
+    matchLabels:
+      app: tutorial
+
+  # ---------------------------------------------------------------------------
+  # POD TEMPLATE - Blueprint for each Pod
+  # ---------------------------------------------------------------------------
+  template:
+    metadata:
+      labels:
+        app: tutorial     # Must match selector above
+    spec:
+      containers:
+        - name: tutorial-app
+          # -----------------------------------------------------------------
+          # IMAGE
+          # -----------------------------------------------------------------
+          # Format: registry/repository:tag
+          # For local testing with minikube, use the local image
+          # For production, this would be: your-registry.com/tutorial-app:1.0.0
+          image: tutorial-app:1.0.0
+
+          # -----------------------------------------------------------------
+          # IMAGE PULL POLICY
+          # -----------------------------------------------------------------
+          # - Always: Always pull from registry (good for 'latest' tag)
+          # - IfNotPresent: Use local if available (good for specific tags)
+          # - Never: Only use local images (for local development)
+          imagePullPolicy: IfNotPresent
+
+          # -----------------------------------------------------------------
+          # PORTS
+          # -----------------------------------------------------------------
+          ports:
+            - containerPort: 5002   # Port your app listens on
+              name: http            # Named ports are easier to reference
+
+          # -----------------------------------------------------------------
+          # ENVIRONMENT VARIABLES
+          # -----------------------------------------------------------------
+          env:
+            # Inject ConfigMap values as environment variables
+            - name: APP_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: tutorial-app-config
+                  key: APP_VERSION
+
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: tutorial-app-config
+                  key: ENVIRONMENT
+
+            # Inject Pod metadata (useful for debugging/logging)
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          # -----------------------------------------------------------------
+          # HEALTH CHECKS (Probes)
+          # -----------------------------------------------------------------
+          # Liveness: Is the container alive?
+          # If this fails, K8s restarts the container
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5002
+            initialDelaySeconds: 5    # Wait 5s before first check
+            periodSeconds: 10         # Check every 10s
+            failureThreshold: 3       # 3 failures = restart
+
+          # Readiness: Can the container handle traffic?
+          # If this fails, K8s removes pod from Service endpoints
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5002
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          # -----------------------------------------------------------------
+          # RESOURCE LIMITS
+          # -----------------------------------------------------------------
+          # Always set these in production!
+          # - requests: guaranteed resources
+          # - limits: maximum resources
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"       # 100 millicores = 0.1 CPU
+            limits:
+              memory: "128Mi"
+              cpu: "200m"

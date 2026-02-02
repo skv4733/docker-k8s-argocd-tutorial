@@ -1,0 +1,19 @@
+# =============================================================================
+# NAMESPACE - Logical isolation in Kubernetes
+# =============================================================================
+# Namespaces are like folders for your Kubernetes objects.
+# They help organize resources and can have different access policies.
+#
+# Common namespaces:
+# - default: where objects go if you don't specify
+# - kube-system: Kubernetes internal components
+# - kube-public: publicly accessible data
+# - Your custom namespaces: one per app/team/environment
+
+apiVersion: v1          # API version for this resource type
+kind: Namespace         # What type of object this is
+metadata:
+  name: tutorial-app    # The namespace name
+  labels:               # Labels help identify and select resources
+    app: tutorial
+    managed-by: argocd

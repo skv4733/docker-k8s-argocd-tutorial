@@ -1,0 +1,46 @@
+# =============================================================================
+# SERVICE - Stable network endpoint for your Pods
+# =============================================================================
+# Pods are ephemeral - they get new IPs when recreated.
+# A Service provides:
+# - A stable IP and DNS name
+# - Load balancing across multiple Pods
+# - Service discovery within the cluster
+#
+# Service Types:
+# - ClusterIP (default): Internal only, accessible within cluster
+# - NodePort: Exposes on each node's IP at a static port
+# - LoadBalancer: Creates cloud provider load balancer (EKS, GKE, etc.)
+#
+# DNS: Once created, other pods can reach this at:
+#   tutorial-app.tutorial-app.svc.cluster.local
+#   or just: tutorial-app (if in same namespace)
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: tutorial-app
+  namespace: tutorial-app
+  labels:
+    app: tutorial
+spec:
+  # ---------------------------------------------------------------------------
+  # SERVICE TYPE
+  # ---------------------------------------------------------------------------
+  type: ClusterIP         # Internal only; use NodePort for local testing
+
+  # ---------------------------------------------------------------------------
+  # SELECTOR - Which Pods receive traffic
+  # ---------------------------------------------------------------------------
+  # Traffic goes to all Pods matching these labels
+  selector:
+    app: tutorial         # Must match Pod labels in Deployment
+
+  # ---------------------------------------------------------------------------
+  # PORTS
+  # ---------------------------------------------------------------------------
+  ports:
+    - name: http
+      port: 80            # Port the Service listens on
+      targetPort: 5002    # Port on the Pod (matches containerPort)
+      protocol: TCP

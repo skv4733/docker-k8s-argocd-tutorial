@@ -1,0 +1,68 @@
+# =============================================================================
+# ARGO CD APPLICATION - Connects Git repo to Kubernetes cluster
+# =============================================================================
+# This tells Argo CD:
+# 1. WHERE your manifests are (Git repo + path)
+# 2. WHERE to deploy them (which K8s cluster + namespace)
+# 3. HOW to sync (automatic or manual, prune or not)
+#
+# Once applied, Argo CD will:
+# - Watch the Git repo for changes
+# - Compare Git state vs cluster state
+# - Sync (apply) changes automatically or wait for approval
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tutorial-app
+  # Argo CD Applications always live in the argocd namespace
+  namespace: argocd
+  # Finalizers ensure Argo CD cleans up K8s resources when deleting the app
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  # ---------------------------------------------------------------------------
+  # PROJECT
+  # ---------------------------------------------------------------------------
+  # Argo CD projects restrict what repos and clusters an app can use.
+  # 'default' allows everything (fine for learning).
+  project: default
+
+  # ---------------------------------------------------------------------------
+  # SOURCE - Where are your Kubernetes manifests?
+  # ---------------------------------------------------------------------------
+  source:
+    # TODO: Replace with YOUR GitHub repo URL after pushing this code
+    repoURL: https://github.com/YOUR_USERNAME/docker-k8s-argocd-tutorial.git
+    targetRevision: main          # Branch, tag, or commit SHA
+    path: k8s                     # Folder containing manifests
+
+  # ---------------------------------------------------------------------------
+  # DESTINATION - Where to deploy?
+  # ---------------------------------------------------------------------------
+  destination:
+    # https://kubernetes.default.svc = the cluster Argo CD is running on
+    server: https://kubernetes.default.svc
+    namespace: tutorial-app
+
+  # ---------------------------------------------------------------------------
+  # SYNC POLICY - How should Argo CD handle changes?
+  # ---------------------------------------------------------------------------
+  syncPolicy:
+    # AUTOMATED: Argo CD syncs automatically when Git changes
+    # Remove this block for manual sync (safer for production)
+    automated:
+      prune: true       # Delete resources that were removed from Git
+      selfHeal: true    # Revert manual changes made directly to the cluster
+
+    # SYNC OPTIONS
+    syncOptions:
+      - CreateNamespace=true    # Create namespace if it doesn't exist
+
+    # RETRY on failure
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
