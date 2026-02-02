@@ -69,7 +69,7 @@ docker images | grep tutorial-app
 # -d = detached (background)
 # -p 5000:5000 = map host port 5000 → container port 5000
 # --name = give it a friendly name
-docker run -d -p 5001:5001 --name my-tutorial-app tutorial-app:1.0.0
+docker run -d -p 5002:5002 --name my-tutorial-app tutorial-app:1.0.0
 
 # Visit http://localhost:5000 — same app, now in a container!
 ```
